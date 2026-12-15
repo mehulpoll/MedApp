@@ -36,6 +36,13 @@ export const DOCTOR_CONSENTS = [
       "Your licence and documents are only seen by the DTM verification team. Patient records you open are logged and visible to the patient.",
   },
   {
+    kind: "doctor_declaration",
+    required: true,
+    title: "Licence declaration",
+    body:
+      "I confirm these documents are genuine and that I am licensed to practise medicine in India.",
+  },
+  {
     kind: "research_analytics",
     required: false,
     title: "Help us improve DTM (optional)",

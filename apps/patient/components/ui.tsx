@@ -114,7 +114,8 @@ export function Button({ variant = "primary", className, ...props }: ButtonHTMLA
     danger: "bg-sos-soft text-sos",
     ghost: "text-primary",
   }[variant];
-  return <button className={cx("flex h-13 w-full items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition active:scale-[0.99]", v, className)} {...props} />;
+  const w = /(^|\s)w-/.test(className ?? "") ? "" : "w-full";
+  return <button className={cx(w, "flex h-13 items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition active:scale-[0.99]", v, className)} {...props} />;
 }
 
 export function Field({ label, optional, children, hint }: { label: string; optional?: boolean; children: ReactNode; hint?: string }) {
