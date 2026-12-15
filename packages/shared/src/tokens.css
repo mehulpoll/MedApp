@@ -1,0 +1,30 @@
+/* Design tokens taken from the DTM Figma file. */
+:root {
+  /* Patient app & admin console */
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --primary: #0d9488;
+  --primary-soft: #e6f6f4;
+  --sos: #e5484d;
+  --sos-soft: #fdecec;
+  --blue: #2f6fed;
+  --blue-soft: #e8f1fe;
+  --violet: #7c4deb;
+  --violet-soft: #f1ecfe;
+  --amber: #d9820b;
+  --amber-soft: #fef4e4;
+  --green: #1f9d55;
+  --green-soft: #e7f7ec;
+}
+/* Doctor app (MedTag) */
+[data-theme="doctor"] {
+  --bg: #f5f8f8;
+  --text: #0f1b24;
+  --text-muted: rgb(15 27 36 / 0.62);
+  --border: rgb(15 27 36 / 0.12);
+  --primary: #0e7c78;
+  --primary-soft: #e3f1f0;
+}

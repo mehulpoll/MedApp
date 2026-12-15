@@ -1,0 +1,15 @@
+{
+  "name": "dtm",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:patient": "pnpm --filter @dtm/patient dev",
+    "dev:doctor": "pnpm --filter @dtm/doctor dev",
+    "dev:admin": "pnpm --filter @dtm/admin dev",
+    "build": "pnpm -r --filter './apps/*' build",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.49.0"
+  }
+}
