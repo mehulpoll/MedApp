@@ -56,6 +56,7 @@ export default function NfcHelp() {
           <p><b>New patient:</b> on <Link href="/new" className="font-semibold text-primary">New</Link>, create the patient, then tap <b>Write to NFC tag</b> and hold a blank tag to the phone until you see <b>Tag written</b> and feel a short buzz.</p>
           <p><b>Existing patient or lost card:</b> on <Link href="/new" className="font-semibold text-primary">New</Link>, open <b>Write an existing ID to a tag</b> and type their ID (DTM-1234-5678).</p>
           <p>Then tap <b>Test the tag</b> and hold it once more. <b>Tag works</b> means it's ready to hand over.</p>
+          <p>The tag stores a link such as <span className="font-mono text-[13px]">medapp-doctor.vercel.app/t/DTM-1234-5678</span>, so tapping it on an unlocked phone opens the patient even when MedTag is closed.</p>
         </Step>
 
         <Step icon={ScanLine} title="5. Open a patient by tag">

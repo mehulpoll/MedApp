@@ -50,8 +50,14 @@ const vibrate = (p: number | number[]) => { try { navigator.vibrate?.(p); } catc
 export const buzzOk = () => vibrate(120);
 export const buzzFail = () => vibrate([60, 80, 60]);
 
-/** Writes a DTM tag ID. Waits up to `ms` for a tag; can be cancelled with `signal`. Throws { problem }. */
-export async function writeTagId(id: string, opts: { signal?: AbortSignal; ms?: number } = {}): Promise<void> {
+/** The link stored on a tag: tapping it on any Android phone opens the doctor app at this patient. */
+export const tagLink = (doctorAppUrl: string, id: string) => `${doctorAppUrl.replace(/\/+$/, "")}/t/${id}`;
+
+/**
+ * Writes a DTM tag. With `url`, the tag carries a link (so a tap opens the doctor app even when it's closed);
+ * otherwise plain text. Either way the ID is in the content. Waits up to `ms`; cancel with `signal`. Throws { problem }.
+ */
+export async function writeTagId(id: string, opts: { signal?: AbortSignal; ms?: number; url?: string } = {}): Promise<void> {
   if (!window.NDEFReader) throw { problem: "unsupported" as NfcProblem };
   const ctl = new AbortController();
   let timedOut = false;
@@ -59,7 +65,8 @@ export async function writeTagId(id: string, opts: { signal?: AbortSignal; ms?: 
   const onAbort = () => ctl.abort();
   opts.signal?.addEventListener("abort", onAbort);
   try {
-    await new window.NDEFReader().write({ records: [{ recordType: "text", data: id }] }, { signal: ctl.signal, overwrite: true });
+    const record = opts.url ? { recordType: "url", data: opts.url } : { recordType: "text", data: id };
+    await new window.NDEFReader().write({ records: [record] }, { signal: ctl.signal, overwrite: true });
   } catch (e) {
     if (opts.signal?.aborted) throw { problem: "cancelled" };
     throw { problem: classifyNfcError(e, timedOut) };

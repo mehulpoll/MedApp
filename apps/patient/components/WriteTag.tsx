@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Nfc, Check, X, AlertTriangle, ScanLine, Copy, HelpCircle } from "lucide-react";
 import {
-  supabase, track, nfcSupported, writeTagId, readTagInfo, buzzOk, buzzFail, NFC_PROBLEMS, type NfcProblem, type TagReading,
+  supabase, track, nfcSupported, writeTagId, tagLink, readTagInfo, buzzOk, buzzFail, NFC_PROBLEMS, type NfcProblem, type TagReading,
 } from "@dtm/shared";
 
 type State =
@@ -49,7 +49,8 @@ export function WriteTag({ tag, app, onWritten, guideHref, label = "Write to NFC
     setState({ s: "waiting", until: Date.now() + SECONDS * 1000 });
     track(app, "tag_write_started");
     try {
-      await writeTagId(tag, { signal: ctl.current.signal, ms: SECONDS * 1000 });
+      const base = process.env.NEXT_PUBLIC_DOCTOR_APP_URL;
+      await writeTagId(tag, { signal: ctl.current.signal, ms: SECONDS * 1000, url: base ? tagLink(base, tag) : undefined });
       buzzOk();
       setState({ s: "written" });
       track(app, "tag_written_nfc", { success: true });

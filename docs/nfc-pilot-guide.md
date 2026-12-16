@@ -25,8 +25,11 @@
 1. The doctor opens **New**, fills in the details, and taps **Create patient & tag ID**.
 2. On the next screen, tap **Write to NFC tag**, then **Test the tag**.
 
+## 3b. Writing tags with another app (e.g. NFC Tools)
+Write a **URL / Link** record: `https://medapp-doctor.vercel.app/t/DTM-1234-5678` (the patient's tag ID at the end). Don't lock the tag. The DTM write button does the same thing.
+
 ## 4. Use it in a consultation
-The doctor taps the scan button in the middle of the bottom bar and holds the patient's tag to the phone. The record opens and the doctor gets 10 days of access. The patient sees it in **Activity** and can revoke it in **Doctor access**. If tapping fails, type the ID printed on the tag.
+The doctor taps the scan button in the middle of the bottom bar and holds the patient's tag to the phone. The record opens and the doctor gets 10 days of access. The patient sees it in **Activity** and can revoke it in **Doctor access**. If tapping fails, type the ID printed on the tag. Tags that carry a link also work with the app closed: unlock the phone and tap the tag, and the record opens in MedTag (after signing in, if needed).
 
 ## 5. If writing fails
 The app now says what went wrong:
