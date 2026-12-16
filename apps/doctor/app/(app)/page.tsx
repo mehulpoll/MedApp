@@ -58,6 +58,7 @@ export default function HomePage() {
         {DEMO_TAGS.map(([l, t]) => (
           <button key={t} onClick={() => go(t)} className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary">{l}</button>
         ))}
+        <Link href="/help/nfc" className="ml-auto font-semibold text-primary">NFC help</Link>
       </div>
 
       <div className="mt-6 flex items-center justify-between">

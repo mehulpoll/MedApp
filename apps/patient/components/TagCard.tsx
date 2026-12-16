@@ -3,18 +3,13 @@
 import { useState } from "react";
 import { Tag as TagIcon, Nfc, CreditCard, Copy, Check, Share2, Plus } from "lucide-react";
 import { supabase, track, type Tag } from "@dtm/shared";
+import { WriteTag, useNfcSupported } from "./WriteTag";
 import { Card, IconTile, Pill, cx } from "@/components/ui";
-
-// Minimal Web NFC typing (Chrome on Android only).
-declare global {
-  interface Window { NDEFReader?: new () => { write: (msg: { records: { recordType: string; data: string }[] }) => Promise<void> } }
-}
 
 export function TagCard({ patientId, tags, onChange }: { patientId: string; tags: Tag[]; onChange: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
-  const [writing, setWriting] = useState<string | null>(null);
   const [note, setNote] = useState<string>("");
-  const nfcSupported = typeof window !== "undefined" && "NDEFReader" in window;
+  const nfcSupported = useNfcSupported();
   const active = tags.filter((t) => t.active);
 
   async function copy(id: string) {
@@ -32,18 +27,6 @@ export function TagCard({ patientId, tags, onChange }: { patientId: string; tags
     } else {
       await navigator.clipboard.writeText(text); setNote("Copied a message with your tag ID."); track("patient", "tag_id_shared", { via: "clipboard" });
     }
-  }
-
-  async function writeNfc(id: string) {
-    if (!window.NDEFReader) return;
-    setWriting(id); setNote("Hold your phone against the NFC sticker or wristband…");
-    try {
-      await new window.NDEFReader().write({ records: [{ recordType: "text", data: id }] });
-      await supabase().rpc("mark_tag_written", { p_tag: id });
-      setNote("Done — your tag now carries this ID."); track("patient", "tag_written_nfc", { success: true }); onChange();
-    } catch {
-      setNote("Couldn't write the tag. Make sure NFC is on and try again."); track("patient", "tag_written_nfc", { success: false });
-    } finally { setWriting(null); }
   }
 
   async function addTag() {
@@ -70,18 +53,16 @@ export function TagCard({ patientId, tags, onChange }: { patientId: string; tags
               <p className="text-xs text-muted">{t.kind === "nfc_card" ? "NFC card" : t.kind === "nfc_sticker" ? "NFC sticker" : t.kind === "qr_card" ? "QR card" : "NFC wristband"}</p>
               <p className="font-mono text-[15px] font-medium tracking-wide">{t.id}</p>
             </div>
-            {t.written_at ? <Pill tone="green">Active</Pill> : nfcSupported ? (
-              <button onClick={() => writeNfc(t.id)} disabled={!!writing} className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
-                {writing === t.id ? "Writing…" : "Write to tag"}
-              </button>
-            ) : <Pill tone="neutral">ID only</Pill>}
+            {nfcSupported ? (
+              <WriteTag tag={t.id} app="patient" compact label={t.written_at ? "Write again" : "Write to tag"} onWritten={onChange} />
+            ) : t.written_at ? <Pill tone="green">Active</Pill> : <Pill tone="neutral">ID only</Pill>}
             <button onClick={() => copy(t.id)} aria-label={`Copy ${t.id}`} className="p-1 text-primary">
               {copied === t.id ? <Check className="size-5" /> : <Copy className="size-5" />}
             </button>
           </div>
         );
       })}
-      {note && <p className={cx("text-[13px]", note.startsWith("Couldn't") ? "text-sos" : "text-muted")}>{note}</p>}
+      {note && <p className="text-[13px] text-muted">{note}</p>}
       <div className="flex justify-between text-[13px] font-semibold text-primary">
         <button onClick={share} className="flex items-center gap-1.5"><Share2 className="size-4" /> Share ID</button>
         <button onClick={addTag} className="flex items-center gap-1"><Plus className="size-4" /> Link a new tag</button>

@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Nfc, PenLine, ChevronRight, Copy } from "lucide-react";
+import { Check, PenLine, ChevronRight, HelpCircle } from "lucide-react";
 import { supabase, track } from "@dtm/shared";
 import { Screen, Card, Button, Field, Input, Select, Textarea, ErrorNote } from "@/components/ui";
 import { AppBar } from "@/components/Header";
 import { useScreen } from "@/lib/session";
 import { BLOOD_GROUPS } from "@/lib/constants";
-import { nfcSupported, writeTag, normaliseTag } from "@/lib/nfc";
+import { normaliseTag } from "@/lib/nfc";
+import { WriteTag } from "@/components/WriteTag";
 
 export default function NewPatientPage() {
   useScreen("new_patient");
@@ -42,7 +43,7 @@ export default function NewPatientPage() {
         <p className="text-xl font-semibold">{f.name.trim()} is ready</p>
         <p className="text-sm text-muted">Write this ID to a blank NFC card or sticker and give it to the patient, or note it down.</p>
         <p className="mx-auto w-fit rounded-2xl bg-primary-soft px-5 py-3 font-mono text-lg font-semibold tracking-wider text-primary">{created.tag}</p>
-        <WriteButton tag={created.tag} />
+        <WriteTag tag={created.tag} app="doctor" guideHref="/help/nfc" />
         <Link href={`/patients/${created.id}`} className="block rounded-2xl border border-line py-3 font-semibold">Open record</Link>
         <button onClick={() => { setCreated(null); setF({ name: "", dob: "", sex: "", blood: "", contact: "", notes: "" }); }} className="text-sm font-semibold text-primary">Add another patient</button>
       </Card>
@@ -83,32 +84,8 @@ export default function NewPatientPage() {
         </button>
         {writeOpen && <div className="px-5 pb-5"><WriteExisting /></div>}
       </Card>
+      <Link href="/help/nfc" className="mt-3 flex items-center justify-center gap-2 py-2 text-sm font-semibold text-primary"><HelpCircle className="size-4" />How NFC tags work</Link>
     </Screen>
-  );
-}
-
-function WriteButton({ tag }: { tag: string }) {
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  if (!nfcSupported()) return (
-    <button onClick={() => { navigator.clipboard.writeText(tag); setMsg("Copied"); }} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-semibold text-white">
-      <Copy className="size-5" />{msg || "Copy tag ID"}
-    </button>
-  );
-  async function write() {
-    setBusy(true); setMsg("Hold a blank tag against the back of your phone…");
-    try {
-      await writeTag(tag);
-      await supabase().rpc("mark_tag_written", { p_tag: tag });
-      setMsg("Done. The tag now opens this patient."); track("doctor", "tag_written_nfc", { success: true });
-    } catch { setMsg("Couldn't write the tag. Make sure NFC is on and try again."); track("doctor", "tag_written_nfc", { success: false }); }
-    setBusy(false);
-  }
-  return (
-    <div className="space-y-2">
-      <button onClick={write} disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3 font-semibold text-white"><Nfc className="size-5" />Write to NFC tag</button>
-      {msg && <p className="text-[13px] text-muted">{msg}</p>}
-    </div>
   );
 }
 
@@ -120,7 +97,7 @@ function WriteExisting() {
     <div className="space-y-3">
       <p className="text-sm text-muted">Use this when a patient has lost their card: write their tag ID onto a new one.</p>
       <Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="DTM-1234-5678" autoCapitalize="characters" aria-label="Tag ID to write" />
-      {valid ? <WriteButton tag={t} /> : tag && <p className="text-[13px] text-muted">Tag IDs look like DTM-1234-5678.</p>}
+      {valid ? <WriteTag tag={t} app="doctor" guideHref="/help/nfc" /> : tag && <p className="text-[13px] text-muted">Tag IDs look like DTM-1234-5678.</p>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { BadgeCheck, LogOut, Info } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, LogOut, Info, Nfc, ChevronRight } from "lucide-react";
 import { supabase, track, CONSENT_VERSION, PILOT_NOTICE } from "@dtm/shared";
 import { Screen, Card, Toggle } from "@/components/ui";
 import { AppBar } from "@/components/Header";
@@ -32,6 +33,7 @@ export default function ProfilePage() {
         <p className="flex-1 text-sm"><span className="font-semibold">Help improve the pilot</span><br /><span className="text-muted">Anonymous usage only, never patient information.</span></p>
         <Toggle on={analytics} onChange={setAnalytics} label="Share anonymous usage" />
       </Card>
+      <Link href="/help/nfc" className="mt-4 flex items-center gap-3 rounded-2xl bg-surface p-4 font-semibold"><Nfc className="size-5 text-primary" /><span className="flex-1">Using NFC tags</span><ChevronRight className="size-5 text-muted" /></Link>
       <Card className="mt-4 flex gap-3 bg-amber-soft/60 text-[13px]"><Info className="size-5 shrink-0 text-amber" /><p>{PILOT_NOTICE}</p></Card>
       <button onClick={signOut} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-surface py-3.5 font-semibold text-sos"><LogOut className="size-5" /> Sign out</button>
     </Screen>
